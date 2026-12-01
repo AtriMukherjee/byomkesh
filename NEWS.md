@@ -1,3 +1,9 @@
+# byomkesh (development version)
+
+* New worked example script, `inst/examples/housing_example.R`: whose housing crisis is the news
+  talking about, renters or homeowners? Open it with
+  `system.file("examples", "housing_example.R", package = "byomkesh")`.
+
 # byomkesh 0.2.0
 
 First public release as an R package.

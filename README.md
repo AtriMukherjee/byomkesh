@@ -181,6 +181,20 @@ cat(head(good$contexts[good$n_hits > 0], 5), sep = "\n\n")
 From here you can code the contexts by hand, or pass the `text` column to any text-analysis
 package (`quanteda`, `tidytext`, etc.).
 
+### Another worked example: whose housing crisis is it?
+
+The package also comes with a fully commented script that asks whether housing-crisis coverage
+talks more about renters or homeowners. It collects the articles, compares the two groups overall
+and per outlet, pulls out the saved passages, and writes a tidy CSV. To open your own copy:
+
+```r
+file.copy(system.file("examples", "housing_example.R", package = "byomkesh"), ".")
+file.edit("housing_example.R")
+```
+
+It runs straight away on the small example list that ships with the package. Put your own links in
+`housing_links.csv` (with a `url` column) to run it for real.
+
 ## 4. What you get back
 
 One row per link, with these columns:
