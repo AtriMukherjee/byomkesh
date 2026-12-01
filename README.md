@@ -1,15 +1,15 @@
-# byomkesh
+# byomkesh; *Satyanweshi* (the truth-seeker) for news texts.
 
 [![R-universe version](https://atrimukherjee.r-universe.dev/badges/byomkesh)](https://atrimukherjee.r-universe.dev/byomkesh)
 
-*Satyanweshi* (the truth-seeker) for news text.
+I grew up with detective novels and film noir, and this simple project is an ode to childhood memories, my love for sleuths, and the grimy atmosphere of dirty vigilante work. I present 'byomkesh', named after Sharadindu Bandyopadhyay's immortal detective, Byomkesh Bakshi. 
 
-**byomkesh** is an R package for media researchers. You give it a list of news article links, and
-it visits each one, politely, and brings back the article's full text, with its title, author, date
-and language. It can also count how often the words you are studying appear in each article and
-show you the sentences around them.
+_byomkesh_ is a simple, easy-to-use, beginner-friendly text scraper that can extract (news) texts from news websites for qualitative, quantitative, and computational analyses. It is an R package that takes a list of news URLs (for example a [Media Cloud](https://www.mediacloud.org/) export) and brings back the full
+text of each article, for research on news content. It is primarily designed for media studies and communication scientists, but its applicability extends to anyone who would like to use it. This is my first open-source scraper, so expect occasional bugs and downtime, but the sleuth will be back in no time! 
 
-It is named after Bengal's most courteous detective, and works like him:
+I hope you enjoy byomkesh as much as I had fun with making him! 
+
+Its methods:
 
 - **Knocks before entering.** It reads each site's `robots.txt` rules and waits between visits, so it never overloads a site.
 - **Calls back when someone's busy.** If a site is slow or busy, it tries again later.
