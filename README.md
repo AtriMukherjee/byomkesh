@@ -1,5 +1,7 @@
 # byomkesh
 
+[![R-universe version](https://atrimukherjee.r-universe.dev/badges/byomkesh)](https://atrimukherjee.r-universe.dev/byomkesh)
+
 *Satyanweshi* (the truth-seeker) for news text.
 
 Named after Bengal's most courteous detective, byomkesh is an R package that takes a list of news
@@ -16,6 +18,16 @@ text of each article, for research on news content. Its methods:
 No case is closed without evidence, so spot-check a sample from every outlet (see [Output](#output)).
 
 ## Install
+
+Ready-built for Windows, macOS and Linux from [R-universe](https://atrimukherjee.r-universe.dev/byomkesh)
+(no build tools needed):
+
+```r
+install.packages("byomkesh", repos = c("https://atrimukherjee.r-universe.dev",
+                                       "https://cloud.r-project.org"))
+```
+
+Or the latest development version from GitHub:
 
 ```r
 install.packages("remotes")
