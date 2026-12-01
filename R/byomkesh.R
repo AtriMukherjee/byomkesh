@@ -3,12 +3,12 @@
 #
 # From R:
 #   library(byomkesh)
-#   byomkesh("urls.csv", "results.csv", email = "you@university.edu", patterns = "godi\\s*media")
+#   byomkesh("urls.csv", "results.csv", email = "you@university.edu", patterns = "charli\\s*xcx")
 #   d <- read_results("results.csv")          # one row per id, latest attempt wins
 #
 # Command line (after installing the package):
 #   Rscript -e 'byomkesh::run_cli()' urls.csv results.jsonl --email you@university.edu \
-#       --pattern "godi\\s*media" --pattern "lapdog media"
+#       --pattern "charli\\s*xcx" --pattern "\\bbrat\\b"
 #
 # Input : CSV/TSV with a `url` column (a Media Cloud export works as is). An `id` column is used
 #         if present, otherwise an id is derived from the URL.
@@ -220,7 +220,7 @@ read_results <- function(path, format = NULL, latest = TRUE) {
 #' @param max_contexts Maximum number of snippets returned.
 #' @return A list with `n` (number of matches) and `contexts` (snippets).
 #' @examples
-#' find_hits("Critics call them godi media; others say Godi-Media.", "godi[\\s-]*media", window = 10)
+#' find_hits("Charli XCX headlined; fans of charlixcx sang along.", "charli\\s*xcx", window = 10)
 #' @export
 find_hits <- function(text, patterns, window = 250, max_contexts = 5) {
   if (length(patterns) == 0 || !nzchar(text)) return(list(n = 0L, contexts = character(0)))
@@ -608,7 +608,7 @@ write_row <- function(row, path, fmt) {
 #' # fetches two Wikipedia pages (needs an internet connection)
 #' out <- tempfile(fileext = ".jsonl")
 #' byomkesh(system.file("extdata", "example_urls.csv", package = "byomkesh"), out,
-#'          patterns = "godi\\s*media")
+#'          patterns = "charli\\s*xcx")
 #' read_results(out)[, c("url", "status", "n_words", "n_hits")]
 #' @export
 byomkesh <- function(input, output, email = NULL, user_agent = NULL, url_col = "url", id_col = "id",
@@ -711,7 +711,7 @@ parse_cli <- function(args) {
 
 #' Command-line entry point
 #'
-#' `Rscript -e 'byomkesh::run_cli()' urls.csv results.jsonl --email you@uni.edu --pattern "godi\\s*media"`.
+#' `Rscript -e 'byomkesh::run_cli()' urls.csv results.jsonl --email you@uni.edu --pattern "charli\\s*xcx"`.
 #' Run with `--help` for all options.
 #' @param args Command-line arguments.
 #' @return Invisibly, counts per status (or `NULL` for `--help`).

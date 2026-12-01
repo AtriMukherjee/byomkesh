@@ -13,7 +13,7 @@ run_cli(args = commandArgs(trailingOnly = TRUE))
 Invisibly, counts per status (or \code{NULL} for \code{--help}).
 }
 \description{
-\verb{Rscript -e 'byomkesh::run_cli()' urls.csv results.jsonl --email you@uni.edu --pattern "godi\\\\s*media"}.
+\verb{Rscript -e 'byomkesh::run_cli()' urls.csv results.jsonl --email you@uni.edu --pattern "charli\\\\s*xcx"}.
 Run with \code{--help} for all options.
 }
 \examples{

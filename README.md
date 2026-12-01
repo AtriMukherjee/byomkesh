@@ -23,7 +23,7 @@ It is named after Bengal's most courteous detective, and works like him:
 
 1. [Install](#1-install)
 2. [Quick start](#2-quick-start)
-3. [Use case: how do Indian outlets talk about "godi media"?](#3-use-case-how-do-indian-outlets-talk-about-godi-media)
+3. [Example: how often did the news mention Charli XCX last year?](#3-example-how-often-did-the-news-mention-charli-xcx-last-year)
 4. [What you get back](#4-what-you-get-back)
 5. [Options](#5-options)
 6. [Using it from the command line](#6-using-it-from-the-command-line)
@@ -57,8 +57,8 @@ called `url`. An `id` column is optional; if it is missing, byomkesh makes one f
 
 | id | url |
 |---|---|
-| 1 | https://www.example-news.in/politics/story-one |
-| 2 | https://www.example-news.in/india/story-two |
+| 1 | https://www.example-news.com/music/story-one |
+| 2 | https://www.example-news.com/culture/story-two |
 
 A [Media Cloud](https://www.mediacloud.org/) export already has these columns and works as it is.
 
@@ -69,7 +69,7 @@ library(byomkesh)
 
 byomkesh("my_links.csv", "my_articles.jsonl",
          email    = "you@university.edu",      # lets website owners contact you if needed
-         patterns = "godi\\s*media")           # words to look for (optional)
+         patterns = "charli\\s*xcx")           # words to look for (optional)
 ```
 
 You will see progress messages as it works. With the default pause of 2 seconds between visits
@@ -90,32 +90,33 @@ To try it right now with two example links that come with the package:
 
 ```r
 byomkesh(system.file("extdata", "example_urls.csv", package = "byomkesh"),
-         "example.jsonl", patterns = "godi\\s*media")
+         "example.jsonl", patterns = "charli\\s*xcx")
 read_results("example.jsonl")[, c("url", "status", "n_words", "n_hits")]
 ```
 
-## 3. Use case: how do Indian outlets talk about "godi media"?
+## 3. Example: how often did the news mention Charli XCX last year?
 
-*"Godi media"* ("lapdog media") is a term critics use for news outlets seen as too close to the
-government. Suppose you want to know **which outlets use the term, how often, and in what
-context**, in English and in Hindi.
+Suppose you are studying pop stars in the press. Media Cloud can tell you **how many stories**
+mention Charli XCX, but not **how much** each one talks about her: is she the subject of the
+story, or one name in a list of festival headliners? For that you need the full text, and that is
+what byomkesh collects.
 
 **1. Find the articles.** Search [Media Cloud](https://www.mediacloud.org/) for
-`"godi media" OR "गोदी मीडिया"` in its India collections for your period, and download the
-results as CSV, e.g. `godi_mediacloud.csv`. Media Cloud gives you the links, outlet names and
-dates, but not the full text. That is where byomkesh comes in.
+`"charli xcx"` in a collection such as US or UK national news, set the dates to the last 12
+months, and download the results as CSV, e.g. `charli_mediacloud.csv`. The file has the links,
+outlet names and dates, but not the text.
 
-**2. Test on a small sample first.** Run 50 links and check that the text looks right:
+**2. Test on a small sample first.** Collect 50 articles and check that the text looks right:
 
 ```r
 library(byomkesh)
 
-byomkesh("godi_mediacloud.csv", "godi_articles.jsonl",
+byomkesh("charli_mediacloud.csv", "charli_articles.jsonl",
          email    = "you@university.edu",
-         patterns = c("godi\\s*media", "lapdog\\s*media", "गोदी\\s*मीडिया"),
+         patterns = "charli\\s*xcx",
          limit    = 50)
 
-test <- read_results("godi_articles.jsonl")
+test <- read_results("charli_articles.jsonl")
 table(test$status)
 cat(substr(test$text[1], 1, 1000))       # read the start of the first article
 ```
@@ -124,42 +125,56 @@ cat(substr(test$text[1], 1, 1000))       # read the start of the first article
 If your laptop sleeps or the connection drops, just run it again.
 
 ```r
-byomkesh("godi_mediacloud.csv", "godi_articles.jsonl",
+byomkesh("charli_mediacloud.csv", "charli_articles.jsonl",
          email    = "you@university.edu",
-         patterns = c("godi\\s*media", "lapdog\\s*media", "गोदी\\s*मीडिया"))
+         patterns = "charli\\s*xcx")
 ```
 
 **4. Try again for links that failed** (sites that were down or busy), using the Internet Archive
 for stories that have disappeared:
 
 ```r
-byomkesh("godi_mediacloud.csv", "godi_articles.jsonl",
-         email = "you@university.edu",
-         patterns = c("godi\\s*media", "lapdog\\s*media", "गोदी\\s*मीडिया"),
+byomkesh("charli_mediacloud.csv", "charli_articles.jsonl",
+         email = "you@university.edu", patterns = "charli\\s*xcx",
          retry_failed = TRUE, wayback = TRUE)
 ```
 
-**5. Analyse.** Join the articles back to Media Cloud's outlet names and dates, keep real articles,
-and compare outlets:
+**5. Count the mentions.** Join the articles back to Media Cloud's outlet names and dates, keep
+real articles, and add it all up:
 
 ```r
-articles <- read_results("godi_articles.jsonl")
-meta     <- read.csv("godi_mediacloud.csv", colClasses = "character")
+articles <- read_results("charli_articles.jsonl")
+meta     <- read.csv("charli_mediacloud.csv", colClasses = "character")
 articles <- merge(articles, meta[, c("id", "media_name", "publish_date")], by = "id")
 
 # keep pages where a proper article was found (filters out paywall and cookie notices)
 good <- subset(articles, status == "ok" & n_words >= 150)
 
-# how many articles per outlet, and how many mention the term
-by_outlet <- aggregate(cbind(articles = 1, mentioning = n_hits > 0, mentions = n_hits) ~ media_name,
-                       data = good, FUN = sum)
-by_outlet[order(-by_outlet$mentions), ]
+# total mentions across all outlets
+sum(good$n_hits)
 
-# mentions over time
+# mentions per outlet: the top 10
+by_outlet <- aggregate(cbind(articles = 1, mentions = n_hits) ~ media_name, data = good, FUN = sum)
+head(by_outlet[order(-by_outlet$mentions), ], 10)
+
+# mentions per month: when was she in the news most?
 good$month <- substr(good$publish_date, 1, 7)
 aggregate(n_hits ~ month, data = good, FUN = sum)
+```
 
-# read the term in context
+**6. Look closer.** Separate stories *about* her from passing mentions, and count a second term
+in the texts you already have, without collecting anything again:
+
+```r
+# 5 or more mentions: probably a story about her; 1 mention: probably in passing
+good$kind <- ifelse(good$n_hits >= 5, "about her", ifelse(good$n_hits == 1, "passing", "some"))
+table(good$kind)
+
+# how many of these stories also talk about "brat"? (\\b stops it matching "bratwurst")
+good$brat <- vapply(good$text, function(t) find_hits(t, "\\bbrat\\b")$n, integer(1))
+mean(good$brat > 0)
+
+# read her name in context
 cat(head(good$contexts[good$n_hits > 0], 5), sep = "\n\n")
 ```
 
@@ -210,7 +225,7 @@ Either way, `read_results()` opens it as a table.
 | `patterns` | none | words or [regular expressions](https://www.regular-expressions.info/quickstart.html) to count; upper/lower case is ignored |
 | `window` | `250` | characters of context saved around each hit |
 | `limit` | all | only collect this many new links (useful for testing) |
-| `domains` | all | only these sites, e.g. `c("thehindu.com", "ndtv.com")`; includes subdomains |
+| `domains` | all | only these sites, e.g. `c("theguardian.com", "rollingstone.com")`; includes subdomains |
 | `delay` | `2` | seconds to wait between visits to the same site (a site's own `Crawl-delay` wins if longer) |
 | `retry_failed` | `FALSE` | try again for links that failed earlier |
 | `wayback` | `FALSE` | look in the Internet Archive for pages that fail |
@@ -220,17 +235,19 @@ Either way, `read_results()` opens it as a table.
 
 See `?byomkesh` in R for the full reference.
 
-**Writing patterns.** `"godi media"` finds that exact phrase. `"godi\\s*media"` also finds
-"godimedia" and "godi  media" (`\\s*` means "any spaces"). `"modi\\b"` finds "Modi" but not
-"modified" (`\\b` means "word boundary"). Patterns in Hindi or other scripts work the same way.
+**Writing patterns.** `"charli xcx"` finds that exact phrase, in any mix of upper and lower case.
+`"charli\\s*xcx"` also finds "CharliXCX" and "Charli  XCX" (`\\s*` means "any spaces").
+`"\\bbrat\\b"` finds "brat" but not "bratwurst" (`\\b` means "word boundary"). To count several
+things at once, give several patterns: `patterns = c("charli\\s*xcx", "\\bbrat\\b")`; `n_hits` is then
+their combined count. Patterns in Hindi or other scripts work the same way.
 
 ## 6. Using it from the command line
 
 Useful for long runs on a server. Each R option has a command-line form:
 
 ```sh
-Rscript -e 'byomkesh::run_cli()' godi_mediacloud.csv godi_articles.jsonl \
-    --email you@university.edu --pattern "godi\\s*media" --pattern "गोदी\\s*मीडिया" --limit 50
+Rscript -e 'byomkesh::run_cli()' charli_mediacloud.csv charli_articles.jsonl \
+    --email you@university.edu --pattern "charli\\s*xcx" --limit 50
 
 Rscript -e 'byomkesh::run_cli()' --help      # list every option
 ```
@@ -254,8 +271,9 @@ longer `delay`, or `wayback = TRUE` to use archived copies.
 page, and some site designs fool it. Open a few of those links, and if one outlet is consistently
 wrong, please [open an issue](https://github.com/AtriMukherjee/byomkesh/issues) with an example link.
 
-**Hindi patterns find nothing.** Check that the article text is in Hindi (`language` column), and
-make sure your R script file is saved as UTF-8 (RStudio: *File → Save with Encoding → UTF-8*).
+**A pattern finds nothing.** Read one article that should match (`cat(articles$text[1])`) and
+check the spelling there. For Hindi or other non-English patterns, also make sure your R script
+is saved as UTF-8 (RStudio: *File → Save with Encoding → UTF-8*).
 
 **It stopped halfway.** Run the same command again. Finished links are skipped.
 

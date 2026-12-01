@@ -81,7 +81,7 @@ Statuses: \code{ok}, \code{empty_extraction}, \code{not_html}, \code{http_error}
 # fetches two Wikipedia pages (needs an internet connection)
 out <- tempfile(fileext = ".jsonl")
 byomkesh(system.file("extdata", "example_urls.csv", package = "byomkesh"), out,
-         patterns = "godi\\\\s*media")
+         patterns = "charli\\\\s*xcx")
 read_results(out)[, c("url", "status", "n_words", "n_hits")]
 \dontshow{\}) # examplesIf}
 }

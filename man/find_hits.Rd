@@ -22,5 +22,5 @@ A list with \code{n} (number of matches) and \code{contexts} (snippets).
 Find keyword hits in a text
 }
 \examples{
-find_hits("Critics call them godi media; others say Godi-Media.", "godi[\\\\s-]*media", window = 10)
+find_hits("Charli XCX headlined; fans of charlixcx sang along.", "charli\\\\s*xcx", window = 10)
 }
