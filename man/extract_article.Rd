@@ -18,3 +18,9 @@ A list with \code{text}, \code{title}, \code{author}, \code{date}, \code{languag
 A heuristic extractor (JSON-LD, \verb{<article>}/\verb{<main>} paragraphs, meta tags). It is simpler than
 trafilatura (Python): spot-check a sample from every outlet you collect.
 }
+\examples{
+html <- paste0("<html lang='en'><head><meta property='og:title' content='A story'></head>",
+               "<body><nav>Menu</nav><article><p>The first paragraph of the story.</p>",
+               "<p>The second paragraph.</p></article></body></html>")
+str(extract_article(html))
+}

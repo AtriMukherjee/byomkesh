@@ -19,3 +19,9 @@ A data.frame with one column per output field; \code{contexts} snippets joined w
 \description{
 Read byomkesh output
 }
+\examples{
+f <- tempfile(fileext = ".jsonl")
+writeLines(c('{"id":"1","url":"https://a.in/s","status":"http_error","n_words":""}',
+             '{"id":"1","url":"https://a.in/s","status":"ok","n_words":"120"}'), f)
+read_results(f)[, c("id", "status", "n_words")]   # latest attempt only
+}

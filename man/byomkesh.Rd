@@ -76,3 +76,12 @@ resumes where it stopped.
 Statuses: \code{ok}, \code{empty_extraction}, \code{not_html}, \code{http_error}, \code{error}, \code{robots_blocked},
 \code{robots_unavailable}.
 }
+\examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# fetches two Wikipedia pages (needs an internet connection)
+out <- tempfile(fileext = ".jsonl")
+byomkesh(system.file("extdata", "example_urls.csv", package = "byomkesh"), out,
+         patterns = "godi\\\\s*media")
+read_results(out)[, c("url", "status", "n_words", "n_hits")]
+\dontshow{\}) # examplesIf}
+}

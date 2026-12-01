@@ -18,3 +18,9 @@ It carries the attribute \code{crawl_delay} (seconds, or \code{NA}).
 \description{
 Parse robots.txt
 }
+\examples{
+rules <- parse_robots("User-agent: *\nDisallow: /search\nCrawl-delay: 5")
+rules("/news/story-1")
+rules("/search?q=x")
+attr(rules, "crawl_delay")
+}

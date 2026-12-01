@@ -20,3 +20,6 @@ A data.frame with columns \code{id} and \code{url}.
 Reads a CSV/TSV (separator detected from the header), keeps http(s) URLs and removes
 duplicates (ignoring fragments and tracking parameters such as \verb{utm_*}).
 }
+\examples{
+read_input(system.file("extdata", "example_urls.csv", package = "byomkesh"))
+}

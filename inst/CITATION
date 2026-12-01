@@ -1,0 +1,8 @@
+bibentry(
+  bibtype = "Manual",
+  title   = "byomkesh: A Courteous Truth-Seeker for News Article Text",
+  author  = person("Atri", "Mukherjee"),
+  year    = "2026",
+  note    = paste("R package version", meta$Version),
+  url     = "https://github.com/AtriMukherjee/byomkesh"
+)

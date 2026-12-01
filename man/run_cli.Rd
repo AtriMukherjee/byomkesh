@@ -9,7 +9,13 @@ run_cli(args = commandArgs(trailingOnly = TRUE))
 \arguments{
 \item{args}{Command-line arguments.}
 }
+\value{
+Invisibly, counts per status (or \code{NULL} for \code{--help}).
+}
 \description{
 \verb{Rscript -e 'byomkesh::run_cli()' urls.csv results.jsonl --email you@uni.edu --pattern "godi\\\\s*media"}.
 Run with \code{--help} for all options.
+}
+\examples{
+run_cli("--help")
 }

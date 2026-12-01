@@ -114,6 +114,8 @@ decode_body <- function(raw, content_type = "") {
 #' @param url_col Name of the URL column.
 #' @param id_col Name of the id column; ids are derived from the URL when it is missing or empty.
 #' @return A data.frame with columns `id` and `url`.
+#' @examples
+#' read_input(system.file("extdata", "example_urls.csv", package = "byomkesh"))
 #' @export
 read_input <- function(path, url_col = "url", id_col = "id") {
   first <- readLines(path, n = 1, warn = FALSE, encoding = "UTF-8")
@@ -176,6 +178,11 @@ done_ids <- function(path, fmt, retry_failed = FALSE) {
 #' @param format `"jsonl"` or `"csv"`; by default taken from the file extension.
 #' @param latest If `TRUE`, keep only the last attempt for each id (relevant after `retry_failed`).
 #' @return A data.frame with one column per output field; `contexts` snippets joined with `" ||| "`.
+#' @examples
+#' f <- tempfile(fileext = ".jsonl")
+#' writeLines(c('{"id":"1","url":"https://a.in/s","status":"http_error","n_words":""}',
+#'              '{"id":"1","url":"https://a.in/s","status":"ok","n_words":"120"}'), f)
+#' read_results(f)[, c("id", "status", "n_words")]   # latest attempt only
 #' @export
 read_results <- function(path, format = NULL, latest = TRUE) {
   fmt <- format %||% (if (grepl("\\.csv$", path, ignore.case = TRUE)) "csv" else "jsonl")
@@ -212,6 +219,8 @@ read_results <- function(path, format = NULL, latest = TRUE) {
 #' @param window Characters of context on each side of a hit.
 #' @param max_contexts Maximum number of snippets returned.
 #' @return A list with `n` (number of matches) and `contexts` (snippets).
+#' @examples
+#' find_hits("Critics call them godi media; others say Godi-Media.", "godi[\\s-]*media", window = 10)
 #' @export
 find_hits <- function(text, patterns, window = 250, max_contexts = 5) {
   if (length(patterns) == 0 || !nzchar(text)) return(list(n = 0L, contexts = character(0)))
@@ -235,6 +244,11 @@ find_hits <- function(text, patterns, window = 250, max_contexts = 5) {
 #' @param agent User-agent token to look for.
 #' @return A function of a path (e.g. `"/news/a?x=1"`) returning `TRUE` if fetching is allowed.
 #'   It carries the attribute `crawl_delay` (seconds, or `NA`).
+#' @examples
+#' rules <- parse_robots("User-agent: *\nDisallow: /search\nCrawl-delay: 5")
+#' rules("/news/story-1")
+#' rules("/search?q=x")
+#' attr(rules, "crawl_delay")
 #' @export
 parse_robots <- function(txt, agent = "byomkesh") {
   agent <- tolower(agent)
@@ -413,6 +427,11 @@ html_to_text <- function(x) {
 #' @param html A UTF-8 HTML string.
 #' @param url The page URL (unused; kept for custom extractors with the same signature).
 #' @return A list with `text`, `title`, `author`, `date`, `language`.
+#' @examples
+#' html <- paste0("<html lang='en'><head><meta property='og:title' content='A story'></head>",
+#'                "<body><nav>Menu</nav><article><p>The first paragraph of the story.</p>",
+#'                "<p>The second paragraph.</p></article></body></html>")
+#' str(extract_article(html))
 #' @export
 extract_article <- function(html, url = "") {
   blank <- list(text = "", title = "", author = "", date = "", language = "")
@@ -585,6 +604,12 @@ write_row <- function(row, path, fmt) {
 #' @param respect_robots Obey robots.txt. Turn off only where you have permission.
 #' @param http_get,sleep For tests: replacements for the HTTP GET and sleep functions.
 #' @return Invisibly, counts per status.
+#' @examplesIf interactive()
+#' # fetches two Wikipedia pages (needs an internet connection)
+#' out <- tempfile(fileext = ".jsonl")
+#' byomkesh(system.file("extdata", "example_urls.csv", package = "byomkesh"), out,
+#'          patterns = "godi\\s*media")
+#' read_results(out)[, c("url", "status", "n_words", "n_hits")]
 #' @export
 byomkesh <- function(input, output, email = NULL, user_agent = NULL, url_col = "url", id_col = "id",
                      format = NULL, patterns = character(0), window = 250, delay = 2, timeout = 30,
@@ -595,6 +620,8 @@ byomkesh <- function(input, output, email = NULL, user_agent = NULL, url_col = "
   ua <- user_agent %||% paste0("byomkesh/", BYOMKESH_VERSION, " (academic research",
                                if (!is.null(email)) paste0("; ", email), ")")
   if (is.null(email) && is.null(user_agent)) message("Tip: pass email so site owners can contact you.")
+  old_ctype <- Sys.getlocale("LC_CTYPE")        # switched to UTF-8 for the run, restored after
+  on.exit(suppressWarnings(Sys.setlocale("LC_CTYPE", old_ctype)), add = TRUE)
   use_utf8_locale()
   if (length(patterns)) {                       # fail now, not on every URL
     patterns <- enc2utf8(patterns)
@@ -666,7 +693,7 @@ parse_cli <- function(args) {
   while (i <= length(args)) {
     a <- args[i]
     switch(a,
-      "--help" = { cat(usage, "\n"); quit(status = 0) },
+      "--help" = return(list(help = usage)),
       "--email" = o$email <- val(), "--user-agent" = o$user_agent <- val(),
       "--url-col" = o$url_col <- val(), "--id-col" = o$id_col <- val(), "--format" = o$format <- val(),
       "--pattern" = o$patterns <- c(o$patterns, val()), "--domain" = o$domains <- c(o$domains, val()),
@@ -687,8 +714,15 @@ parse_cli <- function(args) {
 #' `Rscript -e 'byomkesh::run_cli()' urls.csv results.jsonl --email you@uni.edu --pattern "godi\\s*media"`.
 #' Run with `--help` for all options.
 #' @param args Command-line arguments.
+#' @return Invisibly, counts per status (or `NULL` for `--help`).
+#' @examples
+#' run_cli("--help")
 #' @export
 run_cli <- function(args = commandArgs(trailingOnly = TRUE)) {
+  old_ctype <- Sys.getlocale("LC_CTYPE")
+  on.exit(suppressWarnings(Sys.setlocale("LC_CTYPE", old_ctype)), add = TRUE)
   use_utf8_locale()                             # so non-ASCII arguments are read as UTF-8
-  invisible(do.call(byomkesh, parse_cli(args)))
+  o <- parse_cli(args)
+  if (!is.null(o$help)) { cat(o$help, "\n"); return(invisible(NULL)) }
+  invisible(do.call(byomkesh, o))
 }

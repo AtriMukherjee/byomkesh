@@ -19,7 +19,7 @@ No case is closed without evidence, so spot-check a sample from every outlet (se
 
 ```r
 install.packages("remotes")
-remotes::install_github("YOUR-GITHUB-USERNAME/byomkesh")
+remotes::install_github("AtriMukherjee/byomkesh")
 ```
 
 ## Use from R

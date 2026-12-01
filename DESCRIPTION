@@ -5,13 +5,15 @@ Authors@R:
     person("Atri", "Mukherjee", email = "atrimukherjee21@gmail.com", role = c("aut", "cre"))
 Description: Named after Bengal's most polite detective, the satyanweshi
     (truth-seeker) Byomkesh Bakshi, it follows every lead in a list of news URLs
-    (for example a Media Cloud export) and brings back the full text. It knocks
+    (for example a 'Media Cloud' export) and brings back the full text. It knocks
     before entering (robots.txt and Crawl-delay), never rushes a witness
     (per-site delays), calls back when a site is busy (retries), keeps careful
     case notes (resumable runs), searches the archives when a story has
     vanished (Internet Archive fallback), and records every mention of the
     keywords under investigation, with the surrounding context.
 License: MIT + file LICENSE
+URL: https://github.com/AtriMukherjee/byomkesh
+BugReports: https://github.com/AtriMukherjee/byomkesh/issues
 Encoding: UTF-8
 Depends: R (>= 4.1)
 Imports:

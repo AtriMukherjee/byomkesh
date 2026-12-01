@@ -21,3 +21,6 @@ A list with \code{n} (number of matches) and \code{contexts} (snippets).
 \description{
 Find keyword hits in a text
 }
+\examples{
+find_hits("Critics call them godi media; others say Godi-Media.", "godi[\\\\s-]*media", window = 10)
+}
