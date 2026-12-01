@@ -1,0 +1,3 @@
+#!/usr/bin/env Rscript
+# Command-line wrapper: byomkesh urls.csv results.jsonl --email you@uni.edu --pattern "godi\\s*media"
+byomkesh::run_cli()

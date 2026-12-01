@@ -1,0 +1,10 @@
+.Rproj.user
+.Rhistory
+.RData
+.DS_Store
+*.Rcheck/
+byomkesh_*.tar.gz
+# research data: keep out of the repo
+*.jsonl
+*.csv
+!inst/extdata/*.csv
