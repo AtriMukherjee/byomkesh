@@ -114,7 +114,10 @@ test_that("header charset wins, and undeclared UTF-8 (Devanagari) is detected", 
 })
 
 test_that("a body that looks like a path is not opened as a file", {
-  expect_equal(extract_article("/etc/passwd")$text, "")
+  f <- tempfile(fileext = ".html")
+  writeLines("<html><body><article><p>SECRET FILE CONTENTS</p></article></body></html>", f)
+  # the path itself may be treated as page text, but the file must never be read
+  expect_false(grepl("SECRET", extract_article(f)$text))
 })
 
 # ---- 4. JSON-LD values that are lists -------------------------------------------------------
