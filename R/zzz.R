@@ -15,7 +15,7 @@
             paste0("byomkesh ", utils::packageVersion(pkgname)),
             "",
             "Footprints in the mud in the shape of URLs...",
-            "the plot thickens. Let's get sleuthing",
+            "The plot thickens. Let's get sleuthing",
             "",
             "?byomkesh to get started")
   packageStartupMessage(paste0("\n", paste0(art, side, collapse = "\n"), "\n"))
