@@ -2,7 +2,7 @@
 
 [![R-universe version](https://atrimukherjee.r-universe.dev/badges/byomkesh)](https://atrimukherjee.r-universe.dev/byomkesh)
 
-I grew up with detective novels and film noir, and this simple project is an ode to childhood memories, my love for sleuths, and the grimy atmosphere of dirty vigilante work. I present 'byomkesh', named after Sharadindu Bandyopadhyay's immortal detective, Byomkesh Bakshi. 
+I grew up with detective novels and film noir, and this simple project is an ode to childhood memories, my love for sleuths, and the grimy atmosphere of dirty vigilante work. 
 
 _byomkesh_ is a simple, easy-to-use, beginner-friendly text scraper that can extract (news) texts from news websites for qualitative, quantitative, and computational analyses. It is an R package that takes a list of news URLs (for example a [Media Cloud](https://www.mediacloud.org/) export) and brings back the full
 text of each article, for research on news content. It is primarily designed for media studies and communication scientists, but its applicability extends to anyone who would like to use it. This is my first open-source scraper, so expect occasional bugs and downtime, but the sleuth will be back in no time! 
