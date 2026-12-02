@@ -249,3 +249,29 @@ test_that("JSONL stores contexts as an array", {
   expect_type(j$contexts, "list"); expect_equal(j$n_hits, "1")
   expect_match(j$contexts[[1]], "godi media")
 })
+
+# ---- 7. development changes ---------------------------------------------------------------
+
+test_that("the delay is counted from the end of the previous visit", {
+  clock <- 1000; sleeps <- numeric(0)
+  f <- new_fetcher("ua", delay = 2, retries = 0, respect_robots = FALSE,
+                   now = function() clock, sleep = function(s) { sleeps <<- c(sleeps, s); clock <<- clock + s },
+                   http_get = function(url, ...) { clock <<- clock + 8; fake_resp(url, 200, "x") })  # a slow page
+  f$get("https://a.in/1"); f$get("https://a.in/2")
+  expect_equal(sleeps, 2)                  # the second visit still waits the full 2 seconds
+})
+
+test_that("\\b and \\w see non-ASCII letters (UCP)", {
+  expect_equal(find_hits("un caf\u00e9 noir", "\\bcaf\\b")$n, 0L)          # caf is not a whole word here
+  expect_equal(find_hits("un caf noir", "\\bcaf\\b")$n, 1L)
+  expect_equal(find_hits("\u00e9t\u00e9", "\\w+")$n, 1L)                  # one word, not two
+})
+
+test_that("a run with nothing new says so instead of an empty Done line", {
+  out <- tempfile(fileext = ".jsonl")
+  routes <- list("https://a.in/s" = fake_resp("https://a.in/s", body = article(long_para())))
+  run("https://a.in/s", routes, output = out)
+  web <- fake_web(routes)
+  expect_message(byomkesh(write_input("https://a.in/s"), out, email = "t@t.org", delay = 0,
+                          http_get = web$get, sleep = function(s) NULL), "Nothing new to fetch")
+})

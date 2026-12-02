@@ -240,7 +240,7 @@ Either way, `read_results()` opens it as a table.
 | `window` | `250` | characters of context saved around each hit |
 | `limit` | all | only collect this many new links (useful for testing) |
 | `domains` | all | only these sites, e.g. `c("theguardian.com", "rollingstone.com")`; includes subdomains |
-| `delay` | `2` | seconds to wait between visits to the same site (a site's own `Crawl-delay` wins if longer) |
+| `delay` | `2` | seconds to wait after a visit to a site before the next one, counted from the end of the previous visit (a site's own `Crawl-delay` wins if longer) |
 | `retry_failed` | `FALSE` | try again for links that failed earlier |
 | `wayback` | `FALSE` | look in the Internet Archive for pages that fail |
 | `save_html` | none | a folder to also save each raw web page in |

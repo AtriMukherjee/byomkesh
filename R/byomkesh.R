@@ -29,7 +29,7 @@
 #   --domain matches subdomains and www.; tracking parameters ignored when de-duplicating URLs;
 #   entities decoded in JSON-LD articleBody; read_results(); recovers from a half-written last line.
 
-BYOMKESH_VERSION <- "0.2.0"
+BYOMKESH_VERSION <- "0.2.0.9000"
 
 FIELDS <- c("id", "url", "final_url", "status", "http_status", "fetched_at", "source", "title",
             "author", "date", "language", "n_words", "n_hits", "contexts", "error", "text")
@@ -215,7 +215,8 @@ read_results <- function(path, format = NULL, latest = TRUE) {
 #' Find keyword hits in a text
 #'
 #' @param text A single string.
-#' @param patterns PCRE regular expressions, matched case-insensitively.
+#' @param patterns PCRE regular expressions, matched case-insensitively. `\\b` and `\\w` also see
+#'   letters outside A-Z (the pattern is run with `(*UCP)`).
 #' @param window Characters of context on each side of a hit.
 #' @param max_contexts Maximum number of snippets returned.
 #' @return A list with `n` (number of matches) and `contexts` (snippets).
@@ -224,7 +225,7 @@ read_results <- function(path, format = NULL, latest = TRUE) {
 #' @export
 find_hits <- function(text, patterns, window = 250, max_contexts = 5) {
   if (length(patterns) == 0 || !nzchar(text)) return(list(n = 0L, contexts = character(0)))
-  rx <- paste0("(?:", patterns, ")", collapse = "|")
+  rx <- paste0("(*UCP)", paste0("(?:", patterns, ")", collapse = "|"))   # (*UCP): \\b, \\w see all scripts
   m <- gregexpr(rx, text, ignore.case = TRUE, perl = TRUE)[[1]]
   if (m[1] == -1) return(list(n = 0L, contexts = character(0)))
   starts <- as.integer(m); lens <- attr(m, "match.length")
@@ -319,7 +320,6 @@ new_fetcher <- function(user_agent, delay = 2, timeout = 30, retries = 3, respec
     d <- max(delay, st$delay[[key(host)]] %||% 0)
     gap <- d - (now() - (st$last[[key(host)]] %||% -1e9))
     if (gap > 0) sleep(gap)
-    st$last[[key(host)]] <- now()
   }
   # GET with per-host delay and retries on 429/5xx/transient network errors.
   # Returns list(resp, error); resp is the last response (possibly 5xx) or NULL on network failure.
@@ -328,6 +328,7 @@ new_fetcher <- function(user_agent, delay = 2, timeout = 30, retries = 3, respec
     for (attempt in 0:retries) {
       wait(host)
       r <- tryCatch(http_get(url, ...), error = function(e) e)
+      st$last[[key(host)]] <- now()               # the pause is counted from the END of the visit
       if (inherits(r, "error")) {
         err <- conditionMessage(r); resp <- NULL
         if (is_fatal_error(r)) break
@@ -591,9 +592,10 @@ write_row <- function(row, path, fmt) {
 #' @param user_agent Full custom User-Agent (overrides `email`).
 #' @param url_col,id_col Column names in `input`.
 #' @param format `"jsonl"` or `"csv"`; by default taken from the `output` extension.
-#' @param patterns PCRE regexes to search for in each text.
+#' @param patterns PCRE regexes to search for in each text (`\\b` and `\\w` work for non-English scripts too).
 #' @param window Characters of context around each hit.
-#' @param delay Seconds between requests to the same host (robots.txt Crawl-delay wins if larger).
+#' @param delay Seconds to wait after a visit to a host before the next one (counted from the end of
+#'   the previous request; robots.txt Crawl-delay wins if larger).
 #' @param timeout Request timeout in seconds.
 #' @param retries Retries on 429/5xx and transient network errors.
 #' @param limit Stop after this many new URLs.
@@ -625,7 +627,7 @@ byomkesh <- function(input, output, email = NULL, user_agent = NULL, url_col = "
   use_utf8_locale()
   if (length(patterns)) {                       # fail now, not on every URL
     patterns <- enc2utf8(patterns)
-    bad <- tryCatch({ suppressWarnings(grepl(paste0("(?:", patterns, ")", collapse = "|"), "", perl = TRUE)); NULL },
+    bad <- tryCatch({ suppressWarnings(grepl(paste0("(*UCP)", paste0("(?:", patterns, ")", collapse = "|")), "", perl = TRUE)); NULL },
                     error = function(e) e)
     if (!is.null(bad)) stop("Invalid --pattern regex: ", conditionMessage(bad), call. = FALSE)
   }
@@ -658,7 +660,8 @@ byomkesh <- function(input, output, email = NULL, user_agent = NULL, url_col = "
       }
     }
   }, interrupt = function(e) message("\nInterrupted. Re-run the same command to resume."))
-  message("Done: ", paste(names(counts), unlist(counts), sep = "=", collapse = " "))
+  if (length(counts)) message("Done: ", paste(names(counts), unlist(counts), sep = "=", collapse = " "))
+  else message("Nothing new to fetch (", n_done, " already done).")
   if (retry_failed) message("Output may hold earlier failed attempts too: read it with read_results() to keep the latest.")
   invisible(counts)
 }

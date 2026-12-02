@@ -40,11 +40,12 @@ byomkesh(
 
 \item{format}{\code{"jsonl"} or \code{"csv"}; by default taken from the \code{output} extension.}
 
-\item{patterns}{PCRE regexes to search for in each text.}
+\item{patterns}{PCRE regexes to search for in each text (\code{\\b} and \code{\\w} work for non-English scripts too).}
 
 \item{window}{Characters of context around each hit.}
 
-\item{delay}{Seconds between requests to the same host (robots.txt Crawl-delay wins if larger).}
+\item{delay}{Seconds to wait after a visit to a host before the next one (counted from the end of
+the previous request; robots.txt Crawl-delay wins if larger).}
 
 \item{timeout}{Request timeout in seconds.}
 

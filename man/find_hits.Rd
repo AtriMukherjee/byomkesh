@@ -9,7 +9,8 @@ find_hits(text, patterns, window = 250, max_contexts = 5)
 \arguments{
 \item{text}{A single string.}
 
-\item{patterns}{PCRE regular expressions, matched case-insensitively.}
+\item{patterns}{PCRE regular expressions, matched case-insensitively. \code{\\b} and \code{\\w} also see
+letters outside A-Z (the pattern is run with \code{(*UCP)}).}
 
 \item{window}{Characters of context on each side of a hit.}
 

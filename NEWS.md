@@ -1,5 +1,11 @@
 # byomkesh (development version)
 
+* The `delay` is now counted from the end of the previous visit to a site, not from its start. Before,
+  a slow page could make the next visit follow immediately.
+* Keyword patterns now run with `(*UCP)`, so `\b` and `\w` recognise letters outside A-Z (for example
+  accented letters; some Devanagari vowel signs may still not count as word characters).
+* When nothing new needs fetching, the run says "Nothing new to fetch" instead of printing an empty
+  "Done:" line.
 * New worked example script, `inst/examples/housing_example.R`: whose housing crisis is the news
   talking about, renters or homeowners? Open it with
   `system.file("examples", "housing_example.R", package = "byomkesh")`.

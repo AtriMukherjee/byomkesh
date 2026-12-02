@@ -1,6 +1,6 @@
 Package: byomkesh
 Title: A Courteous Truth-Seeker for News Article Text
-Version: 0.2.0
+Version: 0.2.0.9000
 Authors@R:
     person("Atri", "Mukherjee", email = "atrimukherjee21@gmail.com", role = c("aut", "cre"))
 Description: Named after Bengal's most polite detective, the satyanweshi
