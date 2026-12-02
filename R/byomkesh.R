@@ -212,6 +212,72 @@ read_results <- function(path, format = NULL, latest = TRUE) {
   d
 }
 
+#' Summarise results by news outlet
+#'
+#' One row per website (taken from the link you asked for, without `www.`), so you can see at a glance
+#' which outlets work well and which need a closer look. A very low `median_words` usually means the
+#' article text is not being extracted properly for that outlet: read a few with [sample_results()].
+#' @param x A data.frame from [read_results()], or the path of a `.jsonl` / `.csv` file written by
+#'   [byomkesh()].
+#' @return A data.frame with columns `host`, `n` (links), `ok` (articles collected), `not_ok` (links
+#'   with any other status), `median_words` (of the collected articles) and `pct_hits` (percentage of
+#'   collected articles with at least one keyword hit). The busiest outlets come first.
+#' @examples
+#' f <- tempfile(fileext = ".jsonl")
+#' writeLines(c(
+#'   '{"id":"1","url":"https://www.a.in/s1","status":"ok","n_words":"300","n_hits":"2"}',
+#'   '{"id":"2","url":"https://a.in/s2","status":"ok","n_words":"500","n_hits":"0"}',
+#'   '{"id":"3","url":"https://b.in/s3","status":"http_error","n_words":"","n_hits":""}'), f)
+#' summarise_results(f)
+#' @export
+summarise_results <- function(x) {
+  if (is.character(x)) x <- read_results(x)
+  out <- data.frame(host = character(0), n = integer(0), ok = integer(0), not_ok = integer(0),
+                    median_words = numeric(0), pct_hits = numeric(0), stringsAsFactors = FALSE)
+  if (!nrow(x)) return(out)
+  host <- norm_host(vapply(x$url, host_of, character(1), USE.NAMES = FALSE))
+  rows <- lapply(split(seq_len(nrow(x)), host), function(i) {
+    d <- x[i, , drop = FALSE]
+    ok <- d$status == "ok"
+    data.frame(host = host[i[1]], n = nrow(d), ok = sum(ok), not_ok = sum(!ok),
+               median_words = if (any(ok)) stats::median(d$n_words[ok], na.rm = TRUE) else NA_real_,
+               pct_hits = if (any(ok)) round(100 * sum(d$n_hits[ok] > 0, na.rm = TRUE) / sum(ok), 1) else NA_real_,
+               stringsAsFactors = FALSE)
+  })
+  out <- do.call(rbind, unname(rows))
+  out <- out[order(-out$n, out$host), , drop = FALSE]
+  rownames(out) <- NULL
+  out
+}
+
+#' Draw a few articles per outlet to read by eye
+#'
+#' Collected articles are drawn at random, a few for each website, so you can check that the text
+#' really is the article (and not a menu, a cookie notice or a paywall message).
+#' @param x A data.frame from [read_results()], or the path of a results file.
+#' @param per_host How many articles to draw for each outlet.
+#' @param seed Optional number, so that you get the same draw again.
+#' @return A data.frame with columns `host`, `id`, `url`, `title`, `n_words` and `text`.
+#' @examples
+#' f <- tempfile(fileext = ".jsonl")
+#' writeLines(c(
+#'   '{"id":"1","url":"https://a.in/s1","status":"ok","title":"One","n_words":"300","text":"x"}',
+#'   '{"id":"2","url":"https://a.in/s2","status":"ok","title":"Two","n_words":"500","text":"y"}'), f)
+#' sample_results(f, per_host = 1, seed = 1)
+#' @export
+sample_results <- function(x, per_host = 5, seed = NULL) {
+  if (is.character(x)) x <- read_results(x)
+  x <- x[x$status == "ok", , drop = FALSE]
+  x$host <- norm_host(vapply(x$url, host_of, character(1), USE.NAMES = FALSE))
+  if (!is.null(seed)) set.seed(seed)
+  pick <- unlist(lapply(split(seq_len(nrow(x)), x$host), function(i) {
+    i[sample.int(length(i), min(per_host, length(i)))]
+  }), use.names = FALSE)
+  out <- x[pick, c("host", "id", "url", "title", "n_words", "text"), drop = FALSE]
+  rownames(out) <- NULL
+  out
+}
+
 #' Find keyword hits in a text
 #'
 #' @param text A single string.
@@ -603,6 +669,9 @@ write_row <- function(row, path, fmt) {
 #' @param retry_failed Retry URLs whose latest status is `error`, `http_error` or `robots_unavailable`.
 #' @param wayback Try the Internet Archive for pages that fail.
 #' @param save_html Directory to also save the raw HTML in.
+#' @param extractor A function `function(html, url)` that returns a list with `text` and, if you
+#'   like, `title`, `author`, `date` and `language`. The default is [extract_article()]; give your own
+#'   to handle an outlet the default reads badly.
 #' @param respect_robots Obey robots.txt. Turn off only where you have permission.
 #' @param http_get,sleep For tests: replacements for the HTTP GET and sleep functions.
 #' @return Invisibly, counts per status.
@@ -616,7 +685,7 @@ write_row <- function(row, path, fmt) {
 byomkesh <- function(input, output, email = NULL, user_agent = NULL, url_col = "url", id_col = "id",
                      format = NULL, patterns = character(0), window = 250, delay = 2, timeout = 30,
                      retries = 3, limit = NULL, domains = character(0), retry_failed = FALSE,
-                     wayback = FALSE, save_html = NULL, respect_robots = TRUE,
+                     wayback = FALSE, save_html = NULL, respect_robots = TRUE, extractor = extract_article,
                      http_get = NULL, sleep = Sys.sleep) {   # last two: for tests
   fmt <- format %||% (if (grepl("\\.csv$", output, ignore.case = TRUE)) "csv" else "jsonl")
   ua <- user_agent %||% paste0("byomkesh/", BYOMKESH_VERSION, " (academic research",
@@ -649,7 +718,8 @@ byomkesh <- function(input, output, email = NULL, user_agent = NULL, url_col = "
   tryCatch({
     for (i in seq_len(nrow(items))) {
       row <- tryCatch(
-        process_url(fetcher, items$id[i], items$url[i], patterns, window, wayback, save_html = save_html),
+        process_url(fetcher, items$id[i], items$url[i], patterns, window, wayback,
+                    extractor = extractor, save_html = save_html),
         error = function(e) {
           r <- blank_row(items$id[i], items$url[i]); r$status <- "error"; r$error <- conditionMessage(e); r
         })

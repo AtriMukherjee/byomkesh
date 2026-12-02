@@ -23,6 +23,7 @@ byomkesh(
   wayback = FALSE,
   save_html = NULL,
   respect_robots = TRUE,
+  extractor = extract_article,
   http_get = NULL,
   sleep = Sys.sleep
 )
@@ -62,6 +63,10 @@ the previous request; robots.txt Crawl-delay wins if larger).}
 \item{save_html}{Directory to also save the raw HTML in.}
 
 \item{respect_robots}{Obey robots.txt. Turn off only where you have permission.}
+
+\item{extractor}{A function \code{function(html, url)} that returns a list with \code{text} and, if you
+like, \code{title}, \code{author}, \code{date} and \code{language}. The default is \code{\link[=extract_article]{extract_article()}}; give your own
+to handle an outlet the default reads badly.}
 
 \item{http_get, sleep}{For tests: replacements for the HTTP GET and sleep functions.}
 }

@@ -1,5 +1,11 @@
 # byomkesh (development version)
 
+* New `summarise_results()`: one row per news outlet with the number of links, how many worked, the
+  median word count and the share of articles with keyword hits. It shows which outlets need a closer look.
+* New `sample_results()`: draws a few collected articles per outlet at random so you can read them
+  and check that the extraction is right.
+* New `extractor` argument in `byomkesh()`: give your own function to extract the text for an outlet
+  that the default extractor reads badly.
 * The `delay` is now counted from the end of the previous visit to a site, not from its start. Before,
   a slow page could make the next visit follow immediately.
 * Keyword patterns now run with `(*UCP)`, so `\b` and `\w` recognise letters outside A-Z (for example

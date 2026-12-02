@@ -275,3 +275,33 @@ test_that("a run with nothing new says so instead of an empty Done line", {
   expect_message(byomkesh(write_input("https://a.in/s"), out, email = "t@t.org", delay = 0,
                           http_get = web$get, sleep = function(s) NULL), "Nothing new to fetch")
 })
+
+test_that("summarise_results gives one row per outlet, www ignored", {
+  d <- data.frame(id = as.character(1:4),
+                  url = c("https://www.a.in/1", "https://a.in/2", "https://b.in/3", "https://a.in/4"),
+                  status = c("ok", "ok", "http_error", "ok"),
+                  n_words = c(300L, 500L, NA, 100L), n_hits = c(2L, 0L, NA, 1L), stringsAsFactors = FALSE)
+  s <- summarise_results(d)
+  expect_equal(s$host, c("a.in", "b.in"))
+  expect_equal(s$n, c(3L, 1L)); expect_equal(s$ok, c(3L, 0L)); expect_equal(s$not_ok, c(0L, 1L))
+  expect_equal(s$median_words[1], 300); expect_true(is.na(s$median_words[2]))
+  expect_equal(s$pct_hits[1], 66.7)
+  expect_equal(nrow(summarise_results(d[0, ])), 0)
+})
+
+test_that("sample_results draws at most per_host ok articles per outlet", {
+  d <- data.frame(id = as.character(1:6),
+                  url = c(paste0("https://a.in/", 1:4), "https://b.in/1", "https://b.in/2"),
+                  status = c("ok", "ok", "ok", "ok", "ok", "http_error"), title = "t",
+                  n_words = 100L, text = "x", stringsAsFactors = FALSE)
+  s <- sample_results(d, per_host = 2, seed = 1)
+  expect_equal(as.vector(table(s$host)), c(2L, 1L))     # a.in: 2 of 4, b.in: its one ok article
+  expect_false("6" %in% s$id)                        # the failed row is never drawn
+  expect_equal(sample_results(d, 2, seed = 1)$id, s$id)
+})
+
+test_that("a custom extractor is used", {
+  r <- run("https://a.in/s", list("https://a.in/s" = fake_resp("https://a.in/s", body = article(long_para()))),
+           extractor = function(html, url) list(text = "just two", title = "Mine"))
+  expect_equal(r$res$status, "ok"); expect_equal(r$res$title, "Mine"); expect_equal(r$res$n_words, 2L)
+})

@@ -181,6 +181,18 @@ cat(head(good$contexts[good$n_hits > 0], 5), sep = "\n\n")
 From here you can code the contexts by hand, or pass the `text` column to any text-analysis
 package (`quanteda`, `tidytext`, etc.).
 
+**7. Check each outlet.** News sites are built differently, so look at how the collection went for
+each one before you trust the numbers:
+
+```r
+summarise_results(articles)                 # one row per outlet: links, how many worked, median words
+sample_results(articles, per_host = 3)      # three random articles per outlet to read by eye
+```
+
+An outlet with a very low `median_words` is usually one where the text was not extracted properly.
+If you need to handle such an outlet yourself, `byomkesh()` has an `extractor` argument: a function
+that takes the page's HTML and returns a list with at least `text`.
+
 ### Another worked example: whose housing crisis is it?
 
 The package also comes with a fully commented script that asks whether housing-crisis coverage
