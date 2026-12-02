@@ -11,10 +11,12 @@
     r"(       /|     |\__/       )",
     r"(      / |_____|           )"
   )
-  side <- c("", "",
+  side <- c("",
             paste0("byomkesh ", utils::packageVersion(pkgname)),
-            "news links in, full articles out",
-            "?byomkesh to get started",
-            "", "")
+            "",
+            "Footprints in the mud in the shape of URLs...",
+            "the plot thickens. Let's get sleuthing",
+            "",
+            "?byomkesh to get started")
   packageStartupMessage(paste0("\n", paste0(art, side, collapse = "\n"), "\n"))
 }
